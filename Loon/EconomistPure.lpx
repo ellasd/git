@@ -1,0 +1,79 @@
+#!name=经济学人去广告与界面精简
+#!desc=iPhone (4.116.0+) 与 iPad (4.106.0+) 双端通用：左上角「≡ 菜单」里「Current topics」第一项 ADBlockSetting，点开后点里面的 ADBlockSetting 卡片就是设置面板（默认英文，可切中文；自选并排序底栏、Today 首页顶栏标签、Weekly 周刊分栏，保存后优先于模块参数）；iPad 首页下拉刷新白屏修复（打开 App 后自动让它重拉远程配置，再彻底关掉重开一次生效）；默认底栏 Today / Weekly / Games / For you 四栏，首页去视频横栏、测试弹窗与广告弹窗。
+#!author=Hey-sayiwanna
+#!date=2026-12-06
+#!version=26
+#!loon_version=3.5.1(983)
+# 转换日期：2026-12-07；原作者：Hey-sayiwanna；未进行 Loon 真机验证。
+
+[Argument]
+p0 = input,"games",type=string,tag=底栏第3栏
+p1 = input,"all",type=string,tag=自选顶部栏目
+p2 = input,"1",type=string,tag=解锁全文与音频
+p3 = input,"1",type=string,tag=加速视频起播
+p4 = input,"0",type=string,tag=隐藏顶部话题栏
+p5 = input,"0",type=string,tag=保留底栏Podcasts
+p6 = input,"1",type=string,tag=保留底栏ForYou
+p7 = input,"1",type=string,tag=精简首页推广栏
+p8 = input,"0",type=string,tag=隐藏首页游戏栏
+# 原参数说明：可在经济学人左上角「≡ 菜单 → Current topics 第一项 ADBlockSetting」打开全中文可视化面板自由勾选并排序底栏、首页顶栏标签与 Weekly 周刊分栏（保存后优先于下方参数）：\n1. 底栏第3栏（仅 4.116.0+ 生效）：默认填 games（底栏为 Today / Weekly / Games / For you 四栏），也可填 video、shorts、podcasts，或填 video,games 组成五栏并存（iPadOS 17.4 旧版 4.106.0 底栏为客户端原生固定结构）\n2. 自选顶部栏目（手机与 iPad 通用）：默认 all 保留全部官方栏目；可按顺序填英文或中文栏目名（逗号分隔，自动保留首栏主页入口），填 0 则隐藏整个顶部栏目栏\n3. 解锁全文与音频：1=启用全文阅读、真人朗读音频及交互长文/小游戏网页去除测试弹窗与广告弹窗（默认），0=仅去广告与追踪\n4. 加速视频起播：1=启用客户端 AVPlayer 首档低码率秒开（默认），0=保持官方默认\n5. 隐藏顶部话题栏：0=保留首页顶部横向话题导航栏（默认），1=隐藏\n6. 保留底栏Podcasts：0=隐藏底栏 Podcasts 与首页播客横栏（默认），1=保留\n7. 保留底栏ForYou：1=开启底栏 For you 与个性化推荐流（默认），0=隐藏\n8. 精简首页推广栏：1=移除首页穿插的 Insider 活动预告与 Newsletter 推广栏（默认），0=保留\n9. 隐藏首页游戏栏：0=保留首页底部 Games 小游戏横栏（默认），1=隐藏\n10. 脚本引擎：jsc=极速高并发低内存（默认推荐），webview=兼容备用
+
+[Rule]
+DOMAIN-SUFFIX,doubleverify.com,REJECT
+DOMAIN-SUFFIX,dv.tech,REJECT
+DOMAIN,cmp-cdn.p.aws.economist.com,REJECT
+DOMAIN,wall-ui-cdn.p.aws.economist.com,REJECT
+DOMAIN,static.cloudflareinsights.com,REJECT
+DOMAIN-SUFFIX,permutive.app,REJECT
+DOMAIN-SUFFIX,privacy-mgmt.com,REJECT
+DOMAIN,economist.blueconic.net,REJECT
+DOMAIN-SUFFIX,instabug.com,REJECT
+DOMAIN-SUFFIX,conviva.com,REJECT
+DOMAIN-SUFFIX,nr-data.net,REJECT
+DOMAIN,api.amplitude.com,REJECT
+DOMAIN,api2.amplitude.com,REJECT
+DOMAIN,api.eu.amplitude.com,REJECT
+DOMAIN,api2.eu.amplitude.com,REJECT
+DOMAIN-SUFFIX,lab.amplitude.com,DIRECT
+DOMAIN-SUFFIX,lab.eu.amplitude.com,DIRECT
+DOMAIN,gs.eu.amplitude.com,DIRECT
+DOMAIN,gs.amplitude.com,DIRECT
+DOMAIN,sr-client-cfg.eu.amplitude.com,DIRECT
+DOMAIN,sr-client-cfg.amplitude.com,DIRECT
+DOMAIN-SUFFIX,amplitude.com,REJECT
+DOMAIN-SUFFIX,tealiumiq.com,REJECT
+DOMAIN-SUFFIX,tiqcdn.com,REJECT
+DOMAIN-SUFFIX,parsely.com,REJECT
+DOMAIN,combine.asnapieu.com,REJECT
+DOMAIN,www.google-analytics.com,REJECT
+DOMAIN,www.googletagmanager.com,REJECT
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/api\.lab(?:\.eu)?\.amplitude\.com\/(?:sdk\/(?:v2\/)?|v1\/)vardata/ then request.header.del("if-none-match")
+request if ${url} ~= /^https?:\/\/api\.lab(?:\.eu)?\.amplitude\.com\/(?:sdk\/(?:v2\/)?|v1\/)vardata/ then request.header.del("If-None-Match")
+request if ${url} ~= /^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/economist-mobile-liskov\// then request.header.del("if-none-match")
+request if ${url} ~= /^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/economist-mobile-liskov\// then request.header.del("If-None-Match")
+request if ${url} ~= /^https?:\/\/api\.economist\.com\/teg\/content\/b2c-mobile\/cp2-gateway\/graphql\?operationName=(?:FindHomepage|FindMasthead|FindTwibChannelQuery|FindEdition|FindLatestEditionId)\b/ then request.header.del("if-none-match")
+request if ${url} ~= /^https?:\/\/api\.economist\.com\/teg\/content\/b2c-mobile\/cp2-gateway\/graphql\?operationName=(?:FindHomepage|FindMasthead|FindTwibChannelQuery|FindEdition|FindLatestEditionId)\b/ then request.header.del("If-None-Match")
+request if ${url} ~= /^https?:\/\/api\.economist\.com\/teg\/content\/b2c-mobile\/cp2-gateway\/graphql\?operationName=(?:FindHomepage|FindMasthead|FindTwibChannelQuery|FindEdition|FindLatestEditionId)\b/ then request.header.del("if-modified-since")
+request if ${url} ~= /^https?:\/\/api\.economist\.com\/teg\/content\/b2c-mobile\/cp2-gateway\/graphql\?operationName=(?:FindHomepage|FindMasthead|FindTwibChannelQuery|FindEdition|FindLatestEditionId)\b/ then request.header.del("If-Modified-Since")
+request if ${url} ~= /^https?:\/\/www\.economist\.com\/(?!(?:cdn-cgi|api|_app|media-assets|engassets|content-assets)\/)(?![^?#]*\/(?:_app|data)\/)(?![^?#]*\.(?:js|mjs|css|csv|tsv|json|xml|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|mp[34]|m4a|m3u8|ts|wasm|map)(?:[?#]|$))/ then request.header.del("if-none-match")
+request if ${url} ~= /^https?:\/\/www\.economist\.com\/(?!(?:cdn-cgi|api|_app|media-assets|engassets|content-assets)\/)(?![^?#]*\/(?:_app|data)\/)(?![^?#]*\.(?:js|mjs|css|csv|tsv|json|xml|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|mp[34]|m4a|m3u8|ts|wasm|map)(?:[?#]|$))/ then request.header.del("If-None-Match")
+request if ${url} ~= /^https?:\/\/www\.economist\.com\/(?!(?:cdn-cgi|api|_app|media-assets|engassets|content-assets)\/)(?![^?#]*\/(?:_app|data)\/)(?![^?#]*\.(?:js|mjs|css|csv|tsv|json|xml|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|mp[34]|m4a|m3u8|ts|wasm|map)(?:[?#]|$))/ then request.header.del("if-modified-since")
+request if ${url} ~= /^https?:\/\/www\.economist\.com\/(?!(?:cdn-cgi|api|_app|media-assets|engassets|content-assets)\/)(?![^?#]*\/(?:_app|data)\/)(?![^?#]*\.(?:js|mjs|css|csv|tsv|json|xml|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|mp[34]|m4a|m3u8|ts|wasm|map)(?:[?#]|$))/ then request.header.del("If-Modified-Since")
+response if ${url} ~= /^https?:\/\/gs(?:\.eu)?\.amplitude\.com\/sdk\/v\d+\/config(?:\?|$)/ then response.body.mock("json", "{\"nudges\":[],\"organization\":{\"branding\":\"\",\"guideThrottle\":{\"conditions\":[],\"enabled\":false,\"limits\":[]},\"localization\":{\"addedLocales\":[\"en\"],\"defaultLocale\":\"en\",\"enabled\":false,\"translationOutdated\":\"showDefault\",\"translationUnavailable\":\"showDefault\"},\"nudgesMutualExclusionGroups\":[],\"shareLinkParam\":\"gs-key\",\"surveyThrottle\":{\"conditions\":[],\"enabled\":false,\"limits\":[]}},\"themes\":[]}", 200, false) | response.header.set("Content-Type", "application/json")
+response if ${url} ~= /^https?:\/\/gs(?:\.eu)?\.amplitude\.com\/sdk\/v\d+\/resource_center(?:\?|$)/ then response.body.mock("json", "{\"resourceCenters\":[],\"themes\":[]}", 200, false) | response.header.set("Content-Type", "application/json")
+response if ${url} ~= /^https?:\/\/gs(?:\.eu)?\.amplitude\.com\/sdk\/v\d+\/state(?:\?|$)/ then response.body.mock("json", "{\"ampIdToken\":\"DisabledByEconomistPure000000000\",\"nudgeInteractions\":{}}", 200, false) | response.header.set("Content-Type", "application/json")
+response if ${url} ~= /^https?:\/\/gs(?:\.eu)?\.amplitude\.com\/sdk\/v\d+\/(?:decide|init_config)(?:\?|$)/ then response.body.mock("json", "{}", 200, false) | response.header.set("Content-Type", "application/json")
+response if ${url} ~= /^https?:\/\/sr-client-cfg(?:\.eu)?\.amplitude\.com\/config\// then response.body.mock("json", "{\"configs\":{\"diagnostics\":{\"iosSDK\":{\"availabilities\":{},\"sampleRate\":0}},\"sessionReplay\":{\"sr_ios_sampling_config\":{\"capture_enabled\":false},\"sr_ios_privacy_config\":{\"maskSelector\":[],\"blockSelector\":[],\"unmaskSelector\":[],\"defaultMaskLevel\":\"medium\"},\"sr_privacy_config\":{\"maskSelector\":[],\"blockSelector\":[],\"unmaskSelector\":[],\"defaultMaskLevel\":\"medium\"}},\"analyticsSDK\":{}}}", 200, false) | response.header.set("Content-Type", "application/json")
+response if ${url} ~= /^https?:\/\/api\.economist\.com\/eco\/user\/all\/bff\/api\/v\d+\/ads(?:\?|$)/ then response.body.mock("json", "{\"data\":{\"bsc\":[],\"abs\":[]}}", 200, false) | response.header.set("Content-Type", "application/json")
+response if ${url} ~= /^https?:\/\/www\.economist\.com\/cdn-cgi\/rum(?:\?|$)/ then response.body.mock("text", "", 204, false)
+response if ${url} ~= /^https?:\/\/remote-data\.asnapieu\.com\/api\/remote-data\// then response.body.mock("json", "{\"type\":\"in_app_message\",\"audience_match\":false}", 200, false) | response.header.set("Content-Type", "application/json")
+response if ${url} ~= /^https?:\/\/device-api\.asnapieu\.com\/api\/user\/[^\/]+\/messages\/(?:\?|$)/ then response.body.mock("json", "{\"messages\":[],\"badge\":0}", 200, false) | response.header.set("Content-Type", "application/json")
+
+[Script]
+request if ${url} ~= /^https?:\/\/(?:firebaseremoteconfigrealtime\.googleapis\.com\/v1\/projects\/[^\/]+\/namespaces\/firebase:streamFetchInvalidations(?:\?|$)|api\.economist\.com\/teg\/content\/b2c-mobile\/cp2-gateway\/graphql\?operationName=FindTag(?:Topic|Articles)&[^#]*(?:e5a1b10c-5e77-4a1d-9b0c-0ad6b10c5e77|adblock-setting)|video-api\.economist\.com\/events\/insider(?:\?|$)|(?:www\.)?economist\.com\/(?:interactive\/)?adblock-setting(?:\/|\?|$))/ then script("https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/EconomistPure.v24.js", "底栏第3栏=${p0}&自选顶部栏目=${p1}&解锁全文与音频=${p2}&加速视频起播=${p3}&隐藏顶部话题栏=${p4}&保留底栏Podcasts=${p5}&保留底栏ForYou=${p6}&精简首页推广栏=${p7}&隐藏首页游戏栏=${p8}") with tag="EconomistPure-Req", timeout=5, requires_body=true
+response if ${url} ~= /^https?:\/\/(?:api\.lab(?:\.eu)?\.amplitude\.com\/(?:sdk\/(?:v2\/)?|v1\/)vardata|api\.economist\.com\/(?:teg\/(?:user\/entitlements\/api\/v\d+|content\/b2c-mobile\/cp2-gateway\/graphql)|eco\/user\/all\/(?:bff\/api\/v\d+\/ads|puwilo\/api\/v\d+\/contents))|www\.economist\.com\/(?:api\/auth\/refresh(?:\?|$)|(?!(?:cdn-cgi|api|_app|media-assets|engassets|content-assets)\/)(?![^?#]*\/(?:_app|data)\/)(?![^?#]*\.(?:js|mjs|css|csv|tsv|json|xml|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|mp[34]|m4a|m3u8|ts|wasm|map)(?:[?#]|$)))|video-api\.economist\.com\/events\/insider|firebaseremoteconfig\.googleapis\.com\/v1\/projects\/economist-mobile-liskov\/namespaces\/firebase:fetch)(?:\?|$|\/|.+)$/ then script("https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/EconomistPure.v24.js", "底栏第3栏=${p0}&自选顶部栏目=${p1}&解锁全文与音频=${p2}&加速视频起播=${p3}&隐藏顶部话题栏=${p4}&保留底栏Podcasts=${p5}&保留底栏ForYou=${p6}&精简首页推广栏=${p7}&隐藏首页游戏栏=${p8}") with tag="EconomistPure-Core", timeout=8, requires_body=true
+
+[Mitm]
+hostname = api.economist.com, www.economist.com, video-api.economist.com, firebaseremoteconfig.googleapis.com, firebaseremoteconfigrealtime.googleapis.com, remote-data.asnapieu.com, device-api.asnapieu.com, api.lab.amplitude.com, api.lab.eu.amplitude.com, gs.eu.amplitude.com, gs.amplitude.com, sr-client-cfg.eu.amplitude.com, sr-client-cfg.amplitude.com
