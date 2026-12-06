@@ -1,0 +1,24 @@
+#!name=腾讯视频去广告（协议净化版）v1.21
+#!desc=基于 ZenmoFeiShi 协议逻辑适配 Surge 二进制接口（v1.21）：顶部频道栏不再被强推新剧 / 活动专题标签；去除开屏广告、前贴/中插/暂停广告、首页焦点与信息流广告、视频详情页横幅与双列推荐流广告及个人中心广告。默认保留底栏全部入口，可在模块参数中按需开启底栏精简。
+#!loon_version=3.5.1(983)
+# 转换日期：2026-12-07；原作者：Hey-sayiwanna；未进行 Loon 真机验证。
+
+[Argument]
+p0 = input,"0",type=string,tag=cut_tabs
+p1 = input,"1",type=string,tag=drop_more
+# 原参数说明：cut_tabs: 是否精简底部导航栏（0=保留全部底栏含短剧与消息，1=仅保留首页/会员专区/个人中心）\ndrop_more: 是否隐藏个人中心底部“更多功能”区域（1=隐藏，0=保留）
+
+[Rule]
+DOMAIN,iacc.stgw.qq.com,REJECT
+DOMAIN,tacc.video.qq.com,REJECT
+DOMAIN,v6-accvideo.wns.qq.com,REJECT
+DOMAIN,accvideo.wns.qq.com,REJECT
+DOMAIN,disp-qryapi.3g.qq.com,REJECT
+
+[Script]
+request if ${url} ~= /^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$/ then script("https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Txvideoad.surge.v1.21.js", "cut_tabs=${p0}&drop_more=${p1}") with tag="TxVideo-tRPC-Req", timeout=10, requires_body=true, binary_body_mode=true
+response if ${url} ~= /^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|config\.ab\.qq\.com\/tab\/GetTabRemoteConfig)(?:\?.*)?$/ then script("https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Txvideoad.surge.v1.21.js", "cut_tabs=${p0}&drop_more=${p1}") with tag="TxVideo-Binary-Resp", timeout=10, requires_body=true, binary_body_mode=true
+response if ${url} ~= /^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$/ then script("https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Txvideoad.surge.v1.21.js", "cut_tabs=${p0}&drop_more=${p1}") with tag="TxVideo-RDelivery-Resp", timeout=10, requires_body=true
+
+[Mitm]
+hostname = i.video.qq.com,iacc.qq.com,config.ab.qq.com,rdelivery.qq.com
